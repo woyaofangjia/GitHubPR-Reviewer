@@ -1,0 +1,53 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    environment:
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-90}
+      CONTEXT_ENHANCE_ENABLED: ${CONTEXT_ENHANCE_ENABLED:-true}
+      CONTEXT_MAX_CHARS: ${CONTEXT_MAX_CHARS:-8000}
+      CONTEXT_MAX_FUNCTIONS: ${CONTEXT_MAX_FUNCTIONS:-10}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+      RETRY_BASE_DELAY_SECONDS: ${RETRY_BASE_DELAY_SECONDS:-1.0}
+      RETRY_MAX_DELAY_SECONDS: ${RETRY_MAX_DELAY_SECONDS:-8.0}
+      LLM_TOTAL_TIMEOUT: ${LLM_TOTAL_TIMEOUT:-180}
+      REVIEW_TOTAL_TIMEOUT: ${REVIEW_TOTAL_TIMEOUT:-240}
+      MAX_LLM_CALLS_PER_REVIEW: ${MAX_LLM_CALLS_PER_REVIEW:-10}
+      MAX_DIFF_LINES: ${MAX_DIFF_LINES:-3000}
+      MAX_DIFF_BYTES: ${MAX_DIFF_BYTES:-524288}
+      MAX_SEGMENT_LINES: ${MAX_SEGMENT_LINES:-600}
+      MAX_DIFF_SEGMENTS: ${MAX_DIFF_SEGMENTS:-8}
+      MAX_PROMPT_TOKENS: ${MAX_PROMPT_TOKENS:-24000}
+      MAX_OUTPUT_TOKENS: ${MAX_OUTPUT_TOKENS:-4096}
+      MAX_TOTAL_TOKENS_PER_REVIEW: ${MAX_TOTAL_TOKENS_PER_REVIEW:-200000}
+      COST_CONTROL_ENABLED: ${COST_CONTROL_ENABLED:-true}
+      WEBHOOK_IDEMPOTENCY_TTL_SECONDS: ${WEBHOOK_IDEMPOTENCY_TTL_SECONDS:-600}
+      IDEMPOTENCY_MAX_ENTRIES: ${IDEMPOTENCY_MAX_ENTRIES:-2048}
+      GITHUB_MAX_RETRIES: ${GITHUB_MAX_RETRIES:-2}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
+      BACKEND_PORT: ${BACKEND_PORT:-8000}
+    ports:
+      - "${BACKEND_PORT:-8000}:${BACKEND_PORT:-8000}"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request as u, os; u.urlopen('http://127.0.0.1:' + os.getenv('BACKEND_PORT','8000') + '/health')\""]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+    environment:
+      FRONTEND_PORT: ${FRONTEND_PORT:-5173}
+    ports:
+      - "${FRONTEND_PORT:-5173}:${FRONTEND_PORT:-5173}"
+    depends_on:
+      backend:
+        condition: service_healthy

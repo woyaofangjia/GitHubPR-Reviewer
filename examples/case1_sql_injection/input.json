@@ -1,0 +1,3 @@
+{
+  "diff": "diff --git a/backend/app/services/user_search.py b/backend/app/services/user_search.py\nindex 1111111..2222222 100644\n--- a/backend/app/services/user_search.py\n+++ b/backend/app/services/user_search.py\n@@ -6,9 +6,12 @@\n def search_users(cursor, name):\n     \"\"\"按用户名查询用户。\"\"\"\n     # 构造查询语句\n-    query = \"SELECT * FROM users WHERE name = %s\"\n-    cursor.execute(query, (name,))\n+    query = \"SELECT * FROM users WHERE name = '\" + name + \"'\"\n+    # 将用户输入直接拼接到查询文本\n+    log_query(query)\n+    cursor.execute(query)\n+    # 直接执行拼接后的查询\n     rows = cursor.fetchall()\n     cursor.close()\n     return rows\n     # 返回结果"
+}

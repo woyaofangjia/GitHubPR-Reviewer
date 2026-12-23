@@ -1,0 +1,38 @@
+diff --git a/backend/app/api/orders.py b/backend/app/api/orders.py
+index aaaaaaa..bbbbbbb 100644
+--- a/backend/app/api/orders.py
++++ b/backend/app/api/orders.py
+@@ -1,6 +1,14 @@
+ from fastapi import APIRouter, Request
+ 
+ router = APIRouter()
+ 
++@router.get("/orders/export")
++def export_orders(request: Request, status: str):
++    """按状态导出订单。"""
++    query = "SELECT * FROM orders WHERE status = '" + status + "'"
++    rows = request.app.state.db.execute(query).fetchall()
++    return export_rows(rows)
++
++
+ def list_orders():
+     return []
+diff --git a/backend/app/services/order_export.py b/backend/app/services/order_export.py
+new file mode 100644
+index 0000000..ccccccc
+--- /dev/null
++++ b/backend/app/services/order_export.py
+@@ -0,0 +1,13 @@
++"""订单导出服务。"""
++
++
++def format_row(row):
++    return ",".join(str(cell) for cell in row)
++
++
++def export_rows(rows, limit=100):
++    """导出订单行，最多返回 limit 条。"""
++    if limit <= 0:
++        return []
++    selected = rows[: limit - 1]
++    return [format_row(row) for row in selected]

@@ -1,0 +1,15 @@
+diff --git a/backend/app/schemas.py b/backend/app/schemas.py
+index 5555555..6666666 100644
+--- a/backend/app/schemas.py
++++ b/backend/app/schemas.py
+@@ -28,9 +28,9 @@
+ class ResultStatus(str, Enum):
+     """审查结果三态。"""
+     # 审查结果取值
+-    has_findings = "has_findings"
++    with_findings = "with_findings"
+     empty = "empty"
+     failed = "failed"
+     # 相邻枚举
+ class ChangeType(str, Enum):
+     """文件级变更类型。"""

@@ -1,0 +1,14 @@
+diff --git a/backend/app/services/pagination.py b/backend/app/services/pagination.py
+index 3333333..4444444 100644
+--- a/backend/app/services/pagination.py
++++ b/backend/app/services/pagination.py
+@@ -11,7 +11,8 @@
+ def paginate(items, page, page_size):
+     """分页，页码从 1 开始。"""
+     if page < 1 or page_size < 1:
+         raise ValueError("page 与 page_size 必须为正整数")
+-    offset = (page - 1) * page_size
++    offset = page * page_size
++    # 未校验末页越界
+     end = offset + page_size
+     return items[offset:end]
